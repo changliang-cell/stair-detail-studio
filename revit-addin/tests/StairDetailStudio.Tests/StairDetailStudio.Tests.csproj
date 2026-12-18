@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RootNamespace>StairDetailStudio.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\Models\StairRules.cs" Link="Models\StairRules.cs" />
+    <Compile Include="..\..\src\Models\StairAuditResult.cs" Link="Models\StairAuditResult.cs" />
+    <Compile Include="..\..\src\Models\StairWizardModels.cs" Link="Models\StairWizardModels.cs" />
+    <Compile Include="..\..\src\Engine\StairRuleEvaluator.cs" Link="Engine\StairRuleEvaluator.cs" />
+    <Compile Include="..\..\src\Engine\StairHtmlExporter.cs" Link="Engine\StairHtmlExporter.cs" />
+    <Compile Include="..\..\src\Engine\StairXlsxExporter.cs" Link="Engine\StairXlsxExporter.cs" />
+  </ItemGroup>
+
+</Project>

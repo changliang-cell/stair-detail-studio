@@ -1,0 +1,173 @@
+<Window x:Class="StairDetailStudio.UI.StairAuditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="樓梯詳圖法規與 3D 淨高 QA 稽核工作台"
+        Width="1080" Height="740"
+        MinWidth="920" MinHeight="620"
+        WindowStartupLocation="CenterOwner"
+        Background="#F8FAFC">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#0F172A" CornerRadius="8" Padding="16,12" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="台灣建照 / 細設樓梯詳圖 QA 與 3D 淨高穿測引擎" Foreground="White" FontSize="16" FontWeight="Bold" />
+                    <TextBlock x:Name="SubtitleText" Text="檢核 §33-§36 梯寬與級高級深 · 2R+T 舒適度 · 3D 梁下淨高 (&gt;=190cm) · AR5/A5 圖面標準標註"
+                               Foreground="#94A3B8" FontSize="12" Margin="0,4,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="RunAuditBtn" Content="執行法規與淨高 QA" Padding="14,8" Background="#EA580C" Foreground="White"
+                            FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="RunAuditBtn_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Rules & Overrides Bar -->
+        <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="規則 Preset：" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,8,0" />
+                <ComboBox x:Name="RulesCombo" Grid.Column="1" DisplayMemberPath="DisplayName" SelectedValuePath="FullPath"
+                          VerticalContentAlignment="Center" Height="28" Margin="0,0,8,0" />
+                <Button x:Name="BrowseRulesBtn" Grid.Column="2" Content="瀏覽 JSON..." Padding="10,4" Height="28" Margin="0,0,16,0"
+                        Click="BrowseRulesBtn_Click" />
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Text="淨高粉刷預扣 (cm)：" VerticalAlignment="Center" Foreground="#475569" />
+                    <TextBox x:Name="FinishAllowanceBox" Width="56" Height="26" VerticalContentAlignment="Center" Margin="4,0,0,0" Text="" ToolTip="留白代表使用規則檔預設值" />
+                </StackPanel>
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="最小梯寬覆寫 (cm)：" VerticalAlignment="Center" Foreground="#475569" />
+                    <TextBox x:Name="MinWidthBox" Width="56" Height="26" VerticalContentAlignment="Center" Margin="4,0,0,0" Text="" ToolTip="留白代表使用規則檔 §33 規定" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Summary KPI Cards -->
+        <UniformGrid Grid.Row="2" Columns="5" Margin="0,0,0,10">
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="樓梯 / 梯段總數" FontSize="11" Foreground="#64748B" />
+                    <TextBlock x:Name="KpiStairRun" Text="- / -" FontSize="19" FontWeight="Bold" Foreground="#0F172A" Margin="0,3,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="最小實測梯寬" FontSize="11" Foreground="#64748B" />
+                    <TextBlock x:Name="KpiMinWidth" Text="- cm" FontSize="19" FontWeight="Bold" Foreground="#0F766E" Margin="0,3,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="最高實測級高 R" FontSize="11" Foreground="#64748B" />
+                    <TextBlock x:Name="KpiMaxRiser" Text="- cm" FontSize="19" FontWeight="Bold" Foreground="#1D4ED8" Margin="0,3,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="最低 3D 實測淨高" FontSize="11" Foreground="#64748B" />
+                    <TextBlock x:Name="KpiMinHeadroom" Text="- cm" FontSize="19" FontWeight="Bold" Foreground="#7C3AED" Margin="0,3,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12,10">
+                <StackPanel>
+                    <TextBlock Text="阻塞 / 警告筆數" FontSize="11" Foreground="#64748B" />
+                    <TextBlock x:Name="KpiIssues" Text="0 / 0" FontSize="19" FontWeight="Bold" Foreground="#DC2626" Margin="0,3,0,0" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Data Tabs -->
+        <TabControl Grid.Row="3" Background="White" BorderBrush="#E2E8F0">
+            <TabItem Header="待修正問題清單 (ST-01~ST-06)">
+                <DataGrid x:Name="IssuesGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                          GridLinesVisibility="Horizontal" HeadersVisibility="Column" RowHeight="28" MouseDoubleClick="IssuesGrid_MouseDoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="嚴重度" Binding="{Binding Severity}" Width="82" />
+                        <DataGridTextColumn Header="群組" Binding="{Binding Group}" Width="66" />
+                        <DataGridTextColumn Header="依據法規" Binding="{Binding CodeArticle}" Width="125" />
+                        <DataGridTextColumn Header="目標對象" Binding="{Binding TargetName}" Width="180" />
+                        <DataGridTextColumn Header="實測值" Binding="{Binding MeasuredValue}" Width="110" />
+                        <DataGridTextColumn Header="規範標準" Binding="{Binding LimitValue}" Width="110" />
+                        <DataGridTextColumn Header="問題說明" Binding="{Binding Message}" Width="240" />
+                        <DataGridTextColumn Header="建議處置" Binding="{Binding Suggestion}" Width="240" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+            <TabItem Header="梯段幾何與 2R+T 檢核">
+                <DataGrid x:Name="RunsGrid" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" RowHeight="26">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="樓梯名稱" Binding="{Binding StairLabel}" Width="190" />
+                        <DataGridTextColumn Header="類型" Binding="{Binding Kind}" Width="75" />
+                        <DataGridTextColumn Header="實測淨寬(cm)" Binding="{Binding ActualWidthCm, StringFormat=F1}" Width="105" />
+                        <DataGridTextColumn Header="級高 R(cm)" Binding="{Binding RiserCm, StringFormat=F2}" Width="90" />
+                        <DataGridTextColumn Header="級深 T(cm)" Binding="{Binding TreadCm, StringFormat=F1}" Width="90" />
+                        <DataGridTextColumn Header="2R+T(cm)" Binding="{Binding Comfort2RPlusTCm, StringFormat=F1}" Width="90" />
+                        <DataGridTextColumn Header="直跑高差(cm)" Binding="{Binding FlightHeightCm, StringFormat=F1}" Width="105" />
+                        <DataGridTextColumn Header="階數" Binding="{Binding RiserCount}" Width="60" />
+                        <DataGridTextColumn Header="級深算式" Binding="{Binding FormulaText}" Width="150" />
+                        <DataGridTextColumn Header="狀態" Binding="{Binding Status}" Width="90" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+            <TabItem Header="3D 淨高射線穿測明細">
+                <DataGrid x:Name="HeadroomGrid" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" RowHeight="26">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="樓梯名稱" Binding="{Binding StairLabel}" Width="190" />
+                        <DataGridTextColumn Header="測站位置" Binding="{Binding LocationLabel}" Width="160" />
+                        <DataGridTextColumn Header="模型淨高(cm)" Binding="{Binding MeasuredClearCm, StringFormat=F1}" Width="105" />
+                        <DataGridTextColumn Header="粉刷預扣(cm)" Binding="{Binding FinishAllowanceCm, StringFormat=F1}" Width="105" />
+                        <DataGridTextColumn Header="淨有效高(cm)" Binding="{Binding NetClearCm, StringFormat=F1}" Width="105" />
+                        <DataGridTextColumn Header="基準(cm)" Binding="{Binding LimitCm, StringFormat=F0}" Width="80" />
+                        <DataGridTextColumn Header="上方撞擊構造物" Binding="{Binding HitTarget}" Width="210" />
+                        <DataGridTextColumn Header="狀態" Binding="{Binding Status}" Width="90" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+            <TabItem Header="詳圖視圖與標註檢核">
+                <DataGrid x:Name="ViewsGrid" AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" RowHeight="26">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="視圖名稱" Binding="{Binding ViewName}" Width="220" />
+                        <DataGridTextColumn Header="類型" Binding="{Binding ViewKind}" Width="85" />
+                        <DataGridTextColumn Header="圖號" Binding="{Binding SheetNumber}" Width="95" />
+                        <DataGridTextColumn Header="比例 1:" Binding="{Binding Scale}" Width="75" />
+                        <DataGridTextColumn Header="套用視圖樣板" Binding="{Binding TemplateName}" Width="180" />
+                        <DataGridTextColumn Header="缺漏標註／合規檢核項" Binding="{Binding MissingItemsText}" Width="280" />
+                        <DataGridTextColumn Header="狀態" Binding="{Binding Status}" Width="85" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Footer -->
+        <Grid Grid.Row="4" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="StatusText" Text="就緒：請點選「執行法規與淨高 QA」。" VerticalAlignment="Center" Foreground="#475569" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button x:Name="ZoomBtn" Content="定位選取問題元件" Padding="12,6" Margin="0,0,8,0" Click="ZoomBtn_Click" IsEnabled="False" />
+                <Button x:Name="ExportHtmlBtn" Content="匯出離線 HTML 儀表板" Padding="12,6" Margin="0,0,8,0" Click="ExportHtmlBtn_Click" IsEnabled="False" />
+                <Button x:Name="ExportXlsxBtn" Content="匯出 Excel 簽核表 (.xlsx)" Padding="12,6" Background="#0F766E" Foreground="White" BorderThickness="0" Click="ExportXlsxBtn_Click" IsEnabled="False" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

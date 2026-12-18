@@ -1,0 +1,42 @@
+{
+  "profileName": "建造執照樓梯詳圖版 A5（1:50・§33 第3類 R<=20/T>=24・淨高>=190cm）",
+  "description": "適用於建造執照送審 A5 樓梯詳圖，一般梯段依 §33 第 3 類基本門檻 R <= 20 cm、T >= 24 cm；無障礙梯仍採 R <= 16 cm、T >= 26 cm。",
+  "seriesName": "A5",
+  "expectedScale": 50,
+  "planTemplatePatterns": ["樓梯平面圖", "細設樓梯平面圖"],
+  "sectionTemplatePatterns": ["樓梯剖面圖", "細設樓梯剖面"],
+  "linearDimTypePreferred": "Diagonal 2mm 執照圖",
+  "radialDimTypePreferred": "Arrow 2mm 執照圖",
+  "spotElevTypePreferred": "目標 (專案基準點)",
+  "codeLimits": {
+    "article33Column": 3,
+    "minWidthCm": 120.0,
+    "minAccessibleWidthCm": 120.0,
+    "maxRiserGeneralCm": 20.0,
+    "minTreadGeneralCm": 24.0,
+    "maxRiserAccessibleCm": 16.0,
+    "minTreadAccessibleCm": 26.0,
+    "comfortMinCm": 55.0,
+    "comfortMaxCm": 65.0,
+    "maxFlightHeightCm": 400.0,
+    "minHeadroomCm": 190.0,
+    "headroomWarningBufferCm": 5.0,
+    "stairFinishAllowanceCm": 0.0,
+    "minRailingHeightCm": 75.0,
+    "standardRailingHeightCm": 85.0,
+    "accessibleHandrailExtensionCm": 30.0,
+    "defaultTurningRadiusCm": 220.0
+  },
+  "layoutConfig": {
+    "planViewNamePrefix": "A5 樓梯",
+    "sectionSplitHeightThresholdM": 15.0,
+    "cropMarginMm": 2200.0,
+    "planViewportFractions": [
+      [0.21, 0.24],
+      [0.21, 0.71],
+      [0.56, 0.25],
+      [0.65, 0.67]
+    ]
+  },
+  "accessibleKeywords": ["無障礙", "行動不便", "GH", "Accessible", "ADA"]
+}

@@ -1,0 +1,42 @@
+{
+  "profileName": "新專案樓梯詳圖客製規則範本（請依第33條用途調整梯寬與裝修餘裕）",
+  "description": "可依學校/醫院/集合住宅等用途修改 article33Column、minWidthCm 及 stairFinishAllowanceCm。",
+  "seriesName": "AR5",
+  "expectedScale": 50,
+  "planTemplatePatterns": ["細設樓梯平面圖", "樓梯平面圖"],
+  "sectionTemplatePatterns": ["細設樓梯剖面", "樓梯剖面圖"],
+  "linearDimTypePreferred": "Diagonal 2mm 執照圖",
+  "radialDimTypePreferred": "Arrow 2mm 執照圖",
+  "spotElevTypePreferred": "目標 (專案基準點)",
+  "codeLimits": {
+    "article33Column": 1,
+    "minWidthCm": 140.0,
+    "minAccessibleWidthCm": 140.0,
+    "maxRiserGeneralCm": 16.0,
+    "minTreadGeneralCm": 26.0,
+    "maxRiserAccessibleCm": 16.0,
+    "minTreadAccessibleCm": 26.0,
+    "comfortMinCm": 55.0,
+    "comfortMaxCm": 65.0,
+    "maxFlightHeightCm": 300.0,
+    "minHeadroomCm": 190.0,
+    "headroomWarningBufferCm": 5.0,
+    "stairFinishAllowanceCm": 3.0,
+    "minRailingHeightCm": 75.0,
+    "standardRailingHeightCm": 85.0,
+    "accessibleHandrailExtensionCm": 30.0,
+    "defaultTurningRadiusCm": 220.0
+  },
+  "layoutConfig": {
+    "planViewNamePrefix": "DD 樓梯",
+    "sectionSplitHeightThresholdM": 15.0,
+    "cropMarginMm": 2200.0,
+    "planViewportFractions": [
+      [0.21, 0.24],
+      [0.21, 0.71],
+      [0.56, 0.25],
+      [0.65, 0.67]
+    ]
+  },
+  "accessibleKeywords": ["無障礙", "行動不便", "GH", "Accessible", "ADA"]
+}

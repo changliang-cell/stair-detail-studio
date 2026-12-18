@@ -1,0 +1,130 @@
+<Window x:Class="StairDetailStudio.UI.StairViewBuilderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="樓梯 1:50 詳圖建立、剖面拆分與 A1 四格自動排版精靈"
+        Width="760" Height="640"
+        MinWidth="680" MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        Background="#F8FAFC">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#0F766E" CornerRadius="8" Padding="14,12" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="一鍵建立 1:50 樓梯平面 / 剖面詳圖與 A1 四格自動排版" Foreground="White" FontSize="15" FontWeight="Bold" />
+                <TextBlock x:Name="DocInfoText" Text="載入專案樓梯與視圖樣板中..." Foreground="#CCFBF1" FontSize="12" Margin="0,4,0,0" />
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <GroupBox Header="1. 選擇目標樓梯與代號" Padding="10" Margin="0,0,0,10" Background="White">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="34" />
+                            <RowDefinition Height="34" />
+                            <RowDefinition Height="28" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="目標樓梯：" VerticalAlignment="Center" />
+                        <ComboBox x:Name="StairsCombo" Grid.Column="1" DisplayMemberPath="DisplayText" VerticalContentAlignment="Center"
+                                  Height="28" SelectionChanged="StairsCombo_SelectionChanged" />
+
+                        <TextBlock Grid.Row="1" Text="樓梯代號：" VerticalAlignment="Center" />
+                        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBox x:Name="StairCodeBox" Width="100" Height="26" Text="AB" VerticalContentAlignment="Center" Margin="0,0,12,0" />
+                            <TextBlock Text="規則檔：" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBox x:Name="RulesPathText" Width="280" Height="26" IsReadOnly="True" VerticalContentAlignment="Center" Background="#F1F5F9" />
+                        </StackPanel>
+
+                        <CheckBox x:Name="IsAccessibleCheck" Grid.Row="2" Grid.Column="1" Content="屬於無障礙樓梯（套用 R&lt;=16cm / T&gt;=26cm 與標題註記）" VerticalAlignment="Center" />
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="2. 詳圖視圖樣板與從屬拆分設定" Padding="10" Margin="0,0,0,10" Background="White">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="30" />
+                            <RowDefinition Height="34" />
+                            <RowDefinition Height="30" />
+                            <RowDefinition Height="34" />
+                            <RowDefinition Height="28" />
+                        </Grid.RowDefinitions>
+
+                        <CheckBox x:Name="CreatePlansCheck" Grid.Row="0" Grid.ColumnSpan="2" IsChecked="True"
+                                  Content="建立各跨越樓層 1:50 平面詳圖（CropBoxActive=true, CropVisible=false）" VerticalAlignment="Center" />
+
+                        <TextBlock Grid.Row="1" Text="平面視圖樣板：" VerticalAlignment="Center" />
+                        <ComboBox x:Name="PlanTemplateCombo" Grid.Row="1" Grid.Column="1" DisplayMemberPath="Name" Height="28" VerticalContentAlignment="Center" />
+
+                        <CheckBox x:Name="CreateSectionCheck" Grid.Row="2" Grid.ColumnSpan="2" IsChecked="True"
+                                  Content="建立 1:50 主剖面詳圖（含 Annotation Crop）" VerticalAlignment="Center" />
+
+                        <TextBlock Grid.Row="3" Text="剖面視圖樣板：" VerticalAlignment="Center" />
+                        <ComboBox x:Name="SectionTemplateCombo" Grid.Row="3" Grid.Column="1" DisplayMemberPath="Name" Height="28" VerticalContentAlignment="Center" />
+
+                        <CheckBox x:Name="SplitDependentCheck" Grid.Row="4" Grid.ColumnSpan="2" IsChecked="True"
+                                  Content="高差達門檻或多層時自動拆分為從屬剖面 1 / 2 並置入 接 ① / 接 ② 標記" VerticalAlignment="Center" />
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="3. A1 圖紙與四格自動排版（①左下 → ②左上 → ③右下 → ④右上）" Padding="10" Margin="0,0,0,10" Background="White">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="34" />
+                            <RowDefinition Height="34" />
+                        </Grid.RowDefinitions>
+
+                        <CheckBox x:Name="CreateSheetsCheck" Grid.ColumnSpan="2" IsChecked="True"
+                                  Content="建立 A1 平面詳圖紙與剖面詳圖紙並自動定位視埠" VerticalAlignment="Center" />
+
+                        <TextBlock Grid.Row="1" Text="A1 圖框族類型：" VerticalAlignment="Center" />
+                        <ComboBox x:Name="TitleBlockCombo" Grid.Row="1" Grid.Column="1" DisplayMemberPath="Name" Height="28" VerticalContentAlignment="Center" />
+
+                        <TextBlock Grid.Row="2" Text="平面 / 剖面圖號：" VerticalAlignment="Center" />
+                        <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBox x:Name="PlanSheetNoBox" Width="120" Height="26" Text="AR5-01A" VerticalContentAlignment="Center" Margin="0,0,12,0" />
+                            <TextBlock Text="剖面圖號：" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBox x:Name="SectionSheetNoBox" Width="120" Height="26" Text="AR5-01C" VerticalContentAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="執行紀錄" Padding="8" Background="White">
+                    <TextBox x:Name="LogBox" Height="115" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                             FontFamily="Consolas" FontSize="11.5" Background="#0F172A" Foreground="#E2E8F0" Padding="8" />
+                </GroupBox>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Row="2" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="RefreshBtn" Content="重新掃描模型" Padding="12,6" HorizontalAlignment="Left" Click="RefreshBtn_Click" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button x:Name="ExecuteBtn" Content="開始建立視圖與圖紙 (單一交易可復原)" Padding="16,7" Background="#0F766E"
+                        Foreground="White" FontWeight="Bold" BorderThickness="0" Margin="0,0,8,0" Click="ExecuteBtn_Click" />
+                <Button Content="關閉" Padding="14,7" Click="CloseBtn_Click" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
