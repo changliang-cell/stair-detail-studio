@@ -96,6 +96,9 @@ namespace StairDetailStudio.Models
         [JsonProperty("isMultistory")]
         public bool IsMultistory { get; set; }
 
+        [JsonProperty("spaceLocation")]
+        public string SpaceLocation { get; set; } = "";
+
         [JsonProperty("runs")]
         public List<StairRunSnapshot> Runs { get; set; } = new List<StairRunSnapshot>();
 
@@ -211,6 +214,9 @@ namespace StairDetailStudio.Models
         [JsonProperty("formulaText")]
         public string FormulaText { get; set; } = "";
 
+        [JsonProperty("spaceLocation")]
+        public string SpaceLocation { get; set; } = "";
+
         [JsonProperty("status")]
         public string Status { get; set; } = "PASS";
     }
@@ -240,6 +246,9 @@ namespace StairDetailStudio.Models
 
         [JsonProperty("hitTarget")]
         public string HitTarget { get; set; } = "";
+
+        [JsonProperty("spaceLocation")]
+        public string SpaceLocation { get; set; } = "";
 
         [JsonProperty("status")]
         public string Status { get; set; } = "PASS";
@@ -288,6 +297,12 @@ namespace StairDetailStudio.Models
 
         [JsonProperty("targetName")]
         public string TargetName { get; set; } = "";
+
+        [JsonProperty("spaceLocation")]
+        public string SpaceLocation { get; set; } = "";
+
+        [JsonProperty("elementName")]
+        public string ElementName { get; set; } = "";
 
         [JsonProperty("elementIdText")]
         public string ElementIdText { get; set; } = "";

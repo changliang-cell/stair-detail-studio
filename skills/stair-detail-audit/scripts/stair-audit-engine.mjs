@@ -28,11 +28,13 @@ export function evaluateStairSnapshot(snap, rules, options = {}) {
   const headroomRows = [];
   const viewRows = [];
 
-  const addIssue = (code, group, severity, codeArticle, targetName, measuredValue, limitValue, message, suggestion, viewId = -1, elementIds = []) => {
+  const addIssue = (code, group, severity, codeArticle, targetName, measuredValue, limitValue, message, suggestion, viewId = -1, elementIds = [], spaceLocation = '', elementName = '') => {
     const ids = [...new Set((elementIds || []).filter((x) => Number(x) > 0))];
     issues.push({
       code, group, severity, codeArticle,
       targetName: targetName || '',
+      spaceLocation: spaceLocation || '全棟 / 專案模型',
+      elementName: elementName || targetName || '',
       elementIdText: ids.length ? ids.slice(0, 4).join(', ') : '-',
       measuredValue: measuredValue || '',
       limitValue: limitValue || '',
@@ -52,6 +54,7 @@ export function evaluateStairSnapshot(snap, rules, options = {}) {
     const reqW = acc ? Math.max(lim.minWidthCm || 120, lim.minAccessibleWidthCm || 120) : (lim.minWidthCm || 120);
     const maxR = acc ? (lim.maxRiserAccessibleCm || 16) : (lim.maxRiserGeneralCm || 18);
     const minT = acc ? (lim.minTreadAccessibleCm || 26) : (lim.minTreadGeneralCm || 26);
+    const stSpace = st.spaceLocation || (st.baseLevel ? `${st.baseLevel}～${st.topLevel || ''}`.replace(/～$/, '') : '全棟 / 專案模型');
 
     for (const run of (st.runs || [])) {
       const wCm = roundTo(run.actualRunWidthCm, 1);
@@ -60,6 +63,7 @@ export function evaluateStairSnapshot(snap, rules, options = {}) {
       const c2rt = roundTo(2 * rCm + tCm, 1);
       const hCm = roundTo(run.flightHeightCm, 1);
       const rTarget = `${st.label || '樓梯'} (Run#${run.runId})`;
+      const rElem = `${st.label || '樓梯'} 梯段 (${run.actualRisers || 0}階)`;
 
       const widthBad = wCm > 0.1 && wCm < reqW - 0.1;
       const riserBad = rCm > maxR + 0.05;
@@ -71,31 +75,31 @@ export function evaluateStairSnapshot(snap, rules, options = {}) {
         addIssue('ST-01-RUN-WIDTH', 'ST-01', 'BLOCKER', '建技規 §33',
           rTarget, `${wCm.toFixed(1)} cm`, `>= ${reqW.toFixed(0)} cm`,
           '梯段實測淨寬（ActualRunWidth）低於 §33 規定寬度。',
-          '請調寬梯段實際寬度（勿僅修改類型最小梯段寬度）。', -1, [st.stairId, run.runId]);
+          '請調寬梯段實際寬度（勿僅修改類型最小梯段寬度）。', -1, [st.stairId, run.runId], stSpace, rElem);
       }
       if (heightBad) {
         addIssue('ST-01-FLIGHT-HEIGHT', 'ST-01', 'WARNING', '建技規 §33 平台高差',
           rTarget, `${hCm.toFixed(1)} cm`, `<= ${(lim.maxFlightHeightCm || 400).toFixed(0)} cm`,
           '單跑直行高度超過法定平台設置門檻。',
-          '請於中間增設樓梯平台。', -1, [st.stairId, run.runId]);
+          '請於中間增設樓梯平台。', -1, [st.stairId, run.runId], stSpace, rElem);
       }
       if (riserBad) {
         addIssue('ST-02-RISER-TOO-HIGH', 'ST-02', 'BLOCKER', acc ? '無障礙規範 302' : '建技規 §33·§34',
           rTarget, `${rCm.toFixed(2)} cm`, `<= ${maxR.toFixed(1)} cm`,
           `${acc ? '無障礙' : '一般'}梯段實際級高 R 超標！`,
-          '請增加總階數以降低單階級高。', -1, [st.stairId, run.runId]);
+          '請增加總階數以降低單階級高。', -1, [st.stairId, run.runId], stSpace, rElem);
       }
       if (treadBad) {
         addIssue('ST-02-TREAD-TOO-NARROW', 'ST-02', 'BLOCKER', acc ? '無障礙規範 302' : '建技規 §33·§34',
           rTarget, `${tCm.toFixed(2)} cm`, `>= ${minT.toFixed(1)} cm`,
           '梯段實際級深 T 不足法定最小深度！',
-          '請加大實際級深。', -1, [st.stairId, run.runId]);
+          '請加大實際級深。', -1, [st.stairId, run.runId], stSpace, rElem);
       }
       if (comfortBad) {
         addIssue('ST-02-COMFORT-2R-PLUS-T', 'ST-02', 'WARNING', '建技規 §34 / 無障礙 302',
           rTarget, `${c2rt.toFixed(1)} cm`, `${(lim.comfortMinCm || 55).toFixed(0)}~${(lim.comfortMaxCm || 65).toFixed(0)} cm`,
           `梯階舒適比 2R+T = ${c2rt.toFixed(1)} cm 超出標準建議區間。`,
-          '建議調整級高 R 與級深 T 配比使 2R+T 落於 55~65 cm。', -1, [st.stairId, run.runId]);
+          '建議調整級高 R 與級深 T 配比使 2R+T 落於 55~65 cm。', -1, [st.stairId, run.runId], stSpace, rElem);
       }
 
       const rowStatus = (widthBad || riserBad || treadBad) ? 'BLOCKER' : ((comfortBad || heightBad) ? 'WARNING' : 'PASS');
@@ -105,6 +109,7 @@ export function evaluateStairSnapshot(snap, rules, options = {}) {
         actualWidthCm: wCm, riserCm: rCm, treadCm: tCm, comfort2RPlusTCm: c2rt,
         flightHeightCm: hCm, riserCount: run.actualRisers || 0,
         formulaText: `${run.actualTreads || 0}*@${tCm.toFixed(1)}= ${((run.actualTreads || 0) * tCm).toFixed(1)}`,
+        spaceLocation: stSpace,
         status: rowStatus
       });
     }
@@ -115,50 +120,55 @@ export function evaluateStairSnapshot(snap, rules, options = {}) {
 
     for (const hs of (st.headroomSamples || [])) {
       const netCm = roundTo((hs.measuredClearCm || 0) - allowance, 1);
+      const hitDesc = `${hs.hitCategoryName || ''} ${hs.hitElementName || ''}`.trim();
+      const hElem = hitDesc ? `${st.label} ↔ ${hitDesc}` : st.label;
       let hSt = 'PASS';
       if (netCm < minH - 0.1) {
         hSt = 'BLOCKER';
         addIssue('ST-03-HEADROOM-BLOCKER', 'ST-03', 'BLOCKER', '建技規 §35',
           `${st.label} ${hs.locationLabel || ''}`, `${netCm.toFixed(1)} cm`, `>= ${minH.toFixed(0)} cm`,
           `3D +Z 射線實測垂直淨高僅 ${netCm.toFixed(1)} cm（撞擊：${hs.hitCategoryName || ''} ${hs.hitElementName || ''}），低於 §35 法定 190 cm！`,
-          '請調高上方大梁／樓板或調整梯段起跑位置。', -1, [st.stairId]);
+          '請調高上方大梁／樓板或調整梯段起跑位置。', -1, [st.stairId], `${stSpace} (${hs.locationLabel || ''})`, hElem);
       } else if (netCm < minH + warnBuf) {
         hSt = 'WARNING';
         addIssue('ST-03-HEADROOM-TIGHT', 'ST-03', 'WARNING', '建技規 §35 淨高預警',
           `${st.label} ${hs.locationLabel || ''}`, `${netCm.toFixed(1)} cm`, `>= ${(minH + warnBuf).toFixed(0)} cm`,
           `垂直淨高（${netCm.toFixed(1)} cm）接近 190 cm 紅線，施工粉刷／天花恐不足。`,
-          '請保留足夠裝修餘裕並於剖面詳圖明確標註。', -1, [st.stairId]);
+          '請保留足夠裝修餘裕並於剖面詳圖明確標註。', -1, [st.stairId], `${stSpace} (${hs.locationLabel || ''})`, hElem);
       }
       headroomRows.push({
         stairId: st.stairId, stairLabel: st.label, locationLabel: hs.locationLabel,
         measuredClearCm: roundTo(hs.measuredClearCm, 1),
         finishAllowanceCm: allowance,
         netClearCm: netCm, limitCm: minH,
-        hitTarget: `${hs.hitCategoryName || ''} ${hs.hitElementName || ''}`.trim(),
+        hitTarget: hitDesc,
+        spaceLocation: stSpace,
         status: hSt
       });
     }
 
     if (!st.railings || st.railings.length === 0) {
       addIssue('ST-04-NO-RAILING', 'ST-04', 'INFO', '建技規 §36', st.label, '未掛載扶手', '>= 75 cm (標配 85 cm)',
-        `樓梯「${st.label}」尚未偵測到附掛 Railing 元件。`, '請補繪扶手或於詳圖人工標註 85 cm。', -1, [st.stairId]);
+        `樓梯「${st.label}」尚未偵測到附掛 Railing 元件。`, '請補繪扶手或於詳圖人工標註 85 cm。', -1, [st.stairId], stSpace, st.label);
     } else {
       for (const rl of st.railings) {
         if (rl.topRailHeightCm > 0.1 && rl.topRailHeightCm < (lim.minRailingHeightCm || 75) - 0.1) {
           addIssue('ST-04-RAILING-LOW', 'ST-04', 'BLOCKER', '建技規 §36',
             `${st.label} ${rl.name}`, `${Number(rl.topRailHeightCm).toFixed(1)} cm`, `>= ${(lim.minRailingHeightCm || 75).toFixed(0)} cm`,
-            '扶手高度低於 §36 法定最低 75 cm。', '請調高 TopRailHeight 至 85 cm。', -1, [rl.railingId]);
+            '扶手高度低於 §36 法定最低 75 cm。', '請調高 TopRailHeight 至 85 cm。', -1, [rl.railingId], stSpace, `扶手「${rl.name}」(${st.label})`);
         }
       }
     }
   }
 
   for (const sv of (snap.stairViews || [])) {
+    const viewSpace = sv.sheetNumber ? `視圖「${sv.viewName}」/ 圖紙 ${sv.sheetNumber}` : `視圖「${sv.viewName}」`;
+    const viewElem = `視圖「${sv.viewName}」(${sv.viewKind})`;
     const missing = [];
     if (sv.scale !== expectedScale) {
       missing.push(`比例 1:${sv.scale} (應 1:${expectedScale})`);
       addIssue('ST-05-WRONG-SCALE', 'ST-05', 'WARNING', '事務所製圖標準', sv.viewName, `1:${sv.scale}`, `1:${expectedScale}`,
-        `樓梯詳圖視圖「${sv.viewName}」比例為 1:${sv.scale}，不符 1:${expectedScale} 標準。`, '請套用標準樓梯詳圖樣板。', sv.viewId);
+        `樓梯詳圖視圖「${sv.viewName}」比例為 1:${sv.scale}，不符 1:${expectedScale} 標準。`, '請套用標準樓梯詳圖樣板。', sv.viewId, [], viewSpace, viewElem);
     }
     const expTmpls = sv.viewKind === 'Section' ? secPatterns : planPatterns;
     const tmplOk = Boolean(sv.templateName) && expTmpls.some((p) => String(sv.templateName).toLowerCase().includes(String(p).toLowerCase()));
@@ -166,7 +176,7 @@ export function evaluateStairSnapshot(snap, rules, options = {}) {
       missing.push('未套用標準樣板');
       addIssue('ST-05-WRONG-TEMPLATE', 'ST-05', 'WARNING', '事務所製圖標準', sv.viewName,
         sv.templateName || '無樣板', expTmpls.join('/'),
-        `視圖「${sv.viewName}」未套用標準樓梯詳圖樣板。`, '請套用標準視圖樣板。', sv.viewId);
+        `視圖「${sv.viewName}」未套用標準樓梯詳圖樣板。`, '請套用標準視圖樣板。', sv.viewId, [], viewSpace, viewElem);
     }
 
     if (sv.viewKind === 'FloorPlan') {
@@ -184,7 +194,7 @@ export function evaluateStairSnapshot(snap, rules, options = {}) {
       addIssue('ST-06-MISSING-ANNOTATIONS', 'ST-06', 'WARNING', 'AR5/A5 詳圖必標',
         sv.viewName, missing.join('、'), '應完整標註',
         `樓梯詳圖「${sv.viewName}」缺漏標準標註：${missing.join('、')}。`,
-        '請使用「標準標註 輔助生成」精靈一鍵補齊。', sv.viewId);
+        '請使用「標準標註 輔助生成」精靈一鍵補齊。', sv.viewId, [], viewSpace, viewElem);
     }
 
     viewRows.push({
@@ -243,7 +253,7 @@ export function exportStairXlsx(res, filePath) {
     columns: [
       { header: '樓梯名稱', width: 24 }, { header: '類型', width: 14 }, { header: '階數', width: 8 },
       { header: '實測淨寬(cm)', width: 14 }, { header: '級高 R(cm)', width: 12 }, { header: '級深 T(cm)', width: 12 },
-      { header: '2R+T 舒適比', width: 14 }, { header: '直跑高差(cm)', width: 14 }, { header: '級深算式', width: 18 }, { header: '狀態', width: 10 }
+      { header: '2R+T 舒適比', width: 14 }, { header: '直跑高差(cm)', width: 14 }, { header: '級深算式', width: 18 }, { header: '狀態', width: 10 }, { header: '所在空間', width: 24 }
     ],
     rows: runs.map((r, i) => {
       const rowNo = i + 2;
@@ -251,7 +261,7 @@ export function exportStairXlsx(res, filePath) {
         r.stairLabel, r.kind, r.riserCount,
         nCell(r.actualWidthCm, 6), nCell(r.riserCm, 6), nCell(r.treadCm, 6),
         fCell(`2*E${rowNo}+F${rowNo}`, r.comfort2RPlusTCm, 6),
-        nCell(r.flightHeightCm, 6), r.formulaText, r.status
+        nCell(r.flightHeightCm, 6), r.formulaText, r.status, r.spaceLocation || ''
       ];
     })
   };
@@ -261,7 +271,7 @@ export function exportStairXlsx(res, filePath) {
     columns: [
       { header: '樓梯名稱', width: 24 }, { header: '測站位置', width: 20 }, { header: '撞擊構造物', width: 26 },
       { header: '模型實測淨高(cm)', width: 16 }, { header: '裝修粉刷預扣(cm)', width: 16 }, { header: '淨有效高(cm)', width: 14 },
-      { header: '規範下限(cm)', width: 14 }, { header: '狀態', width: 10 }
+      { header: '規範下限(cm)', width: 14 }, { header: '狀態', width: 10 }, { header: '所在空間', width: 24 }
     ],
     rows: hrs.map((h, i) => {
       const rowNo = i + 2;
@@ -269,7 +279,7 @@ export function exportStairXlsx(res, filePath) {
         h.stairLabel, h.locationLabel, h.hitTarget,
         nCell(h.measuredClearCm, 6), nCell(h.finishAllowanceCm, 6),
         fCell(`D${rowNo}-E${rowNo}`, h.netClearCm, 6),
-        nCell(h.limitCm, 6), h.status
+        nCell(h.limitCm, 6), h.status, h.spaceLocation || ''
       ];
     })
   };
@@ -287,10 +297,10 @@ export function exportStairXlsx(res, filePath) {
     name: '05_待修正簽核清單',
     columns: [
       { header: '代碼', width: 22 }, { header: '嚴重度', width: 12 }, { header: '法規依據', width: 16 },
-      { header: '目標', width: 24 }, { header: '實測值', width: 16 }, { header: '標準值', width: 16 },
+      { header: '所在空間', width: 24 }, { header: '元件名稱', width: 26 }, { header: '實測值', width: 16 }, { header: '標準值', width: 16 },
       { header: '問題說明', width: 38 }, { header: '處置建議', width: 34 }
     ],
-    rows: issues.map((it) => [it.code, it.severity, it.codeArticle, it.targetName, it.measuredValue, it.limitValue, it.message, it.suggestion])
+    rows: issues.map((it) => [it.code, it.severity, it.codeArticle, it.spaceLocation, it.elementName, it.measuredValue, it.limitValue, it.message, it.suggestion])
   };
 
   writeXlsxWorkbook(filePath, [sheet1, sheet2, sheet3, sheet4, sheet5]);

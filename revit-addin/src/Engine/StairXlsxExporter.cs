@@ -115,7 +115,7 @@ namespace StairDetailStudio.Engine
                     new XlsxStyledNumber(x.TreadCm, 6),
                     new XlsxFormulaCell($"2*E{r}+F{r}", x.Comfort2RPlusTCm, 6),
                     new XlsxStyledNumber(x.FlightHeightCm, 6),
-                    x.RiserCount, x.FormulaText, x.Status
+                    x.RiserCount, x.FormulaText, x.Status, x.SpaceLocation
                 });
             }
             SheetSpec s2 = new SheetSpec
@@ -127,7 +127,7 @@ namespace StairDetailStudio.Engine
                     new ColumnSpec("樓梯名稱", 18), new ColumnSpec("RunId", 12), new ColumnSpec("梯種", 12),
                     new ColumnSpec("實寬(cm)", 12), new ColumnSpec("級高R(cm)", 12), new ColumnSpec("級深T(cm)", 12),
                     new ColumnSpec("2R+T(cm)", 12), new ColumnSpec("跑高(cm)", 12), new ColumnSpec("級數", 9),
-                    new ColumnSpec("平面踏步公式", 22), new ColumnSpec("判定", 11)
+                    new ColumnSpec("平面踏步公式", 22), new ColumnSpec("判定", 11), new ColumnSpec("所在空間", 24)
                 },
                 Rows = r2
             };
@@ -144,7 +144,7 @@ namespace StairDetailStudio.Engine
                     new XlsxStyledNumber(h.FinishAllowanceCm, 6),
                     new XlsxFormulaCell($"D{r}-E{r}", h.NetClearCm, 6),
                     new XlsxStyledNumber(h.LimitCm, 6),
-                    h.Status
+                    h.Status, h.SpaceLocation
                 });
             }
             SheetSpec s3 = new SheetSpec
@@ -155,7 +155,7 @@ namespace StairDetailStudio.Engine
                 {
                     new ColumnSpec("樓梯名稱", 18), new ColumnSpec("測點", 18), new ColumnSpec("撞擊上方構件", 26),
                     new ColumnSpec("射線實測(cm)", 14), new ColumnSpec("裝修餘裕(cm)", 14), new ColumnSpec("淨高(cm)", 13),
-                    new ColumnSpec("法定門檻(cm)", 14), new ColumnSpec("判定", 11)
+                    new ColumnSpec("法定門檻(cm)", 14), new ColumnSpec("判定", 11), new ColumnSpec("所在空間", 24)
                 },
                 Rows = r3
             };
@@ -180,7 +180,7 @@ namespace StairDetailStudio.Engine
             List<object[]> r5 = new List<object[]>();
             foreach (StairIssueItem iss in (res.Issues ?? new List<StairIssueItem>()))
             {
-                r5.Add(new object[] { iss.Code, iss.Group, iss.Severity, iss.CodeArticle, iss.TargetName, iss.ElementIdText, iss.MeasuredValue, iss.LimitValue, iss.Message, iss.Suggestion, "", "待處理" });
+                r5.Add(new object[] { iss.Code, iss.Group, iss.Severity, iss.CodeArticle, iss.SpaceLocation, iss.ElementName, iss.ElementIdText, iss.MeasuredValue, iss.LimitValue, iss.Message, iss.Suggestion, "", "待處理" });
             }
             SheetSpec s5 = new SheetSpec
             {
@@ -189,9 +189,9 @@ namespace StairDetailStudio.Engine
                 Columns = new List<ColumnSpec>
                 {
                     new ColumnSpec("規則碼", 22), new ColumnSpec("群組", 8), new ColumnSpec("等級", 11),
-                    new ColumnSpec("法規依據", 18), new ColumnSpec("目標對象", 22), new ColumnSpec("ElementId", 14),
-                    new ColumnSpec("實測值", 16), new ColumnSpec("基準值", 16), new ColumnSpec("異常說明", 42),
-                    new ColumnSpec("建議處置", 38), new ColumnSpec("責任人", 12), new ColumnSpec("狀態", 12)
+                    new ColumnSpec("法規依據", 18), new ColumnSpec("所在空間", 24), new ColumnSpec("元件名稱", 26),
+                    new ColumnSpec("ElementId", 14), new ColumnSpec("實測值", 16), new ColumnSpec("基準值", 16),
+                    new ColumnSpec("異常說明", 42), new ColumnSpec("建議處置", 38), new ColumnSpec("責任人", 12), new ColumnSpec("狀態", 12)
                 },
                 Rows = r5
             };

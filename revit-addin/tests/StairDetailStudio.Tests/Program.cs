@@ -142,6 +142,7 @@ namespace StairDetailStudio.Tests
             AssertTrue(res.Issues.Any(i => i.Code == "ST-06-MISSING-ANNOTATIONS" && i.MeasuredValue.Contains("缺接圖標示")), "Dependent section missing connector flagged");
             AssertTrue(res.Issues.Any(i => i.Code == "ST-06-MISSING-ANNOTATIONS" && i.MeasuredValue.Contains("30cm")), "Accessible plan missing 30cm note flagged");
             AssertTrue(res.ViewRows.First(v => v.ViewId == 5001).Status == "PASS", "Compliant view 5001 is PASS");
+            AssertTrue(res.Issues.All(i => !string.IsNullOrWhiteSpace(i.SpaceLocation) && !string.IsNullOrWhiteSpace(i.ElementName)), "All issues contain SpaceLocation and ElementName");
 
             // 3. Finish allowance & no 3D view checks
             var snapNo3d = new StairModelSnapshot

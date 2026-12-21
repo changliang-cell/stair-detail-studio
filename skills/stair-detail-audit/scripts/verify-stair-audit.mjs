@@ -72,9 +72,11 @@ ok(hasCode('ST-05-WRONG-SCALE'), 'ST-05-WRONG-SCALE');
 ok(hasCode('ST-05-WRONG-TEMPLATE'), 'ST-05-WRONG-TEMPLATE');
 ok(hasCode('ST-06-MISSING-ANNOTATIONS'), 'ST-06-MISSING-ANNOTATIONS');
 ok(res.viewRows.find((v) => v.viewId === 901).status === 'PASS', 'View 901 PASS');
+ok(res.issues.every((i) => i.spaceLocation && i.elementName), 'All issues have spaceLocation & elementName');
 
 // 3. HTML offline & XSS verification
 const html = renderStairHtml(res);
+ok(html.includes('<th>所在空間</th>') && html.includes('<th>元件名稱</th>'), 'HTML includes 所在空間 & 元件名稱 columns');
 ok(!html.includes('http://') && !html.includes('https://'), 'HTML has zero external URLs');
 ok(!html.includes('<script>xss()</script>') && html.includes('&lt;script&gt;xss()&lt;/script&gt;'), 'HTML escapes XSS');
 

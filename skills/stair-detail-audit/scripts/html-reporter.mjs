@@ -15,7 +15,8 @@ export function renderStairHtml(res) {
       <td><span class="sev sev-${escHtml(it.severity)}">${escHtml(it.severity)}</span></td>
       <td>${escHtml(it.group)}</td>
       <td>${escHtml(it.codeArticle)}</td>
-      <td>${escHtml(it.targetName)}</td>
+      <td>${escHtml(it.spaceLocation)}</td>
+      <td>${escHtml(it.elementName)}</td>
       <td><strong>${escHtml(it.measuredValue)}</strong></td>
       <td>${escHtml(it.limitValue)}</td>
       <td>${escHtml(it.message)}</td>
@@ -32,6 +33,7 @@ export function renderStairHtml(res) {
       <td>${Number(r.comfort2RPlusTCm).toFixed(1)}</td>
       <td>${Number(r.flightHeightCm).toFixed(1)}</td>
       <td>${escHtml(r.formulaText)}</td>
+      <td>${escHtml(r.spaceLocation)}</td>
       <td><span class="sev sev-${escHtml(r.status)}">${escHtml(r.status)}</span></td>
     </tr>`).join('');
 
@@ -44,6 +46,7 @@ export function renderStairHtml(res) {
       <td><strong>${Number(h.netClearCm).toFixed(1)}</strong></td>
       <td>${Number(h.limitCm).toFixed(0)}</td>
       <td>${escHtml(h.hitTarget)}</td>
+      <td>${escHtml(h.spaceLocation)}</td>
       <td><span class="sev sev-${escHtml(h.status)}">${escHtml(h.status)}</span></td>
     </tr>`).join('');
 
@@ -99,13 +102,13 @@ export function renderStairHtml(res) {
     </div>
 
     <h2>1. 待修正問題清單</h2>
-    <table><thead><tr><th>嚴重度</th><th>群組</th><th>法規</th><th>目標</th><th>實測</th><th>規範</th><th>說明</th><th>建議</th></tr></thead><tbody>${issueRows}</tbody></table>
+    <table><thead><tr><th>嚴重度</th><th>群組</th><th>法規</th><th>所在空間</th><th>元件名稱</th><th>實測</th><th>規範</th><th>說明</th><th>建議</th></tr></thead><tbody>${issueRows}</tbody></table>
 
     <h2>2. 梯段幾何與 2R+T 檢核</h2>
-    <table><thead><tr><th>樓梯</th><th>類型</th><th>寬(cm)</th><th>R(cm)</th><th>T(cm)</th><th>2R+T</th><th>高差(cm)</th><th>算式</th><th>狀態</th></tr></thead><tbody>${runRows}</tbody></table>
+    <table><thead><tr><th>樓梯</th><th>類型</th><th>寬(cm)</th><th>R(cm)</th><th>T(cm)</th><th>2R+T</th><th>高差(cm)</th><th>算式</th><th>所在空間</th><th>狀態</th></tr></thead><tbody>${runRows}</tbody></table>
 
     <h2>3. 3D 淨高射線穿測明細</h2>
-    <table><thead><tr><th>樓梯</th><th>測站</th><th>模型淨高</th><th>粉刷預扣</th><th>淨有效高</th><th>基準</th><th>撞擊構造物</th><th>狀態</th></tr></thead><tbody>${hrRows}</tbody></table>
+    <table><thead><tr><th>樓梯</th><th>測站</th><th>模型淨高</th><th>粉刷預扣</th><th>淨有效高</th><th>基準</th><th>撞擊構造物</th><th>所在空間</th><th>狀態</th></tr></thead><tbody>${hrRows}</tbody></table>
 
     <h2>4. 詳圖視圖與標準標註檢核</h2>
     <table><thead><tr><th>視圖名稱</th><th>類型</th><th>圖號</th><th>比例</th><th>樣板</th><th>缺漏標註</th><th>狀態</th></tr></thead><tbody>${viewRows}</tbody></table>

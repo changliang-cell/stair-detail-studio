@@ -103,7 +103,8 @@
                         <DataGridTextColumn Header="嚴重度" Binding="{Binding Severity}" Width="82" />
                         <DataGridTextColumn Header="群組" Binding="{Binding Group}" Width="66" />
                         <DataGridTextColumn Header="依據法規" Binding="{Binding CodeArticle}" Width="125" />
-                        <DataGridTextColumn Header="目標對象" Binding="{Binding TargetName}" Width="180" />
+                        <DataGridTextColumn Header="所在空間" Binding="{Binding SpaceLocation}" Width="180" />
+                        <DataGridTextColumn Header="元件名稱" Binding="{Binding ElementName}" Width="200" />
                         <DataGridTextColumn Header="實測值" Binding="{Binding MeasuredValue}" Width="110" />
                         <DataGridTextColumn Header="規範標準" Binding="{Binding LimitValue}" Width="110" />
                         <DataGridTextColumn Header="問題說明" Binding="{Binding Message}" Width="240" />
@@ -123,6 +124,7 @@
                         <DataGridTextColumn Header="直跑高差(cm)" Binding="{Binding FlightHeightCm, StringFormat=F1}" Width="105" />
                         <DataGridTextColumn Header="階數" Binding="{Binding RiserCount}" Width="60" />
                         <DataGridTextColumn Header="級深算式" Binding="{Binding FormulaText}" Width="150" />
+                        <DataGridTextColumn Header="所在空間" Binding="{Binding SpaceLocation}" Width="180" />
                         <DataGridTextColumn Header="狀態" Binding="{Binding Status}" Width="90" />
                     </DataGrid.Columns>
                 </DataGrid>
@@ -137,6 +139,7 @@
                         <DataGridTextColumn Header="淨有效高(cm)" Binding="{Binding NetClearCm, StringFormat=F1}" Width="105" />
                         <DataGridTextColumn Header="基準(cm)" Binding="{Binding LimitCm, StringFormat=F0}" Width="80" />
                         <DataGridTextColumn Header="上方撞擊構造物" Binding="{Binding HitTarget}" Width="210" />
+                        <DataGridTextColumn Header="所在空間" Binding="{Binding SpaceLocation}" Width="180" />
                         <DataGridTextColumn Header="狀態" Binding="{Binding Status}" Width="90" />
                     </DataGrid.Columns>
                 </DataGrid>

@@ -18,6 +18,8 @@ namespace StairDetailStudio.Engine
             Stopwatch sw = Stopwatch.StartNew();
             StairModelSnapshot snap = CollectSnapshot(doc, rules);
             StairAuditResult result = StairRuleEvaluator.Evaluate(snap, rules, options);
+            var resolver = new SpatialLocationResolver(doc);
+            resolver.EnrichResult(result, snap);
             sw.Stop();
             result.Meta.ElapsedMs = sw.ElapsedMilliseconds;
             return result;
