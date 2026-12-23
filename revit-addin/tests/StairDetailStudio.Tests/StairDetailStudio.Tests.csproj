@@ -17,6 +17,7 @@
     <Compile Include="..\..\src\Models\StairAuditResult.cs" Link="Models\StairAuditResult.cs" />
     <Compile Include="..\..\src\Models\StairWizardModels.cs" Link="Models\StairWizardModels.cs" />
     <Compile Include="..\..\src\Engine\StairRuleEvaluator.cs" Link="Engine\StairRuleEvaluator.cs" />
+    <Compile Include="..\..\src\Engine\StairSectionAnnotationPlanner.cs" Link="Engine\StairSectionAnnotationPlanner.cs" />
     <Compile Include="..\..\src\Engine\StairHtmlExporter.cs" Link="Engine\StairHtmlExporter.cs" />
     <Compile Include="..\..\src\Engine\StairXlsxExporter.cs" Link="Engine\StairXlsxExporter.cs" />
   </ItemGroup>

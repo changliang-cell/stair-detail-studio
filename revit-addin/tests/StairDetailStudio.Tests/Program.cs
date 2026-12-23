@@ -201,6 +201,90 @@ namespace StairDetailStudio.Tests
                 if (File.Exists(tempXlsx)) File.Delete(tempXlsx);
             }
 
+            // 6. StairSectionAnnotationPlanner unit tests (4-run stair, headroom, floor-height chain, tread numbers)
+            var testRuns = new List<SectionRunSpan>
+            {
+                new SectionRunSpan { RunId = 1, StairId = 10, BaseVMm = 32400, TopVMm = 33807.5, MinUMm = -85745, MaxUMm = -83665, GoesRight = true, Risers = 9, RiserHeightMm = 156.4, TreadDepthMm = 260 },
+                new SectionRunSpan { RunId = 2, StairId = 10, BaseVMm = 33807.5, TopVMm = 35215, MinUMm = -85485, MaxUMm = -83405, GoesRight = false, Risers = 9, RiserHeightMm = 156.4, TreadDepthMm = 260 },
+                new SectionRunSpan { RunId = 3, StairId = 10, BaseVMm = 35215, TopVMm = 36622.5, MinUMm = -85745, MaxUMm = -83665, GoesRight = true, Risers = 9, RiserHeightMm = 156.4, TreadDepthMm = 260 },
+                new SectionRunSpan { RunId = 4, StairId = 10, BaseVMm = 36622.5, TopVMm = 38030, MinUMm = -85485, MaxUMm = -83405, GoesRight = false, Risers = 9, RiserHeightMm = 156.4, TreadDepthMm = 260 }
+            };
+            var testFaces = new List<SectionPlanarFaceInfo>();
+            int fi = 0;
+            foreach (SectionRunSpan tr in testRuns)
+            {
+                for (int s = 1; s <= 4; s++)
+                {
+                    testFaces.Add(new SectionPlanarFaceInfo { RefIndex = fi++, IsAxisV = true, NormalSign = 1, PosMm = tr.BaseVMm + s * 156.4, MinOrthMm = tr.MinUMm + (s - 1) * 260, MaxOrthMm = tr.MinUMm + s * 260 });
+                    testFaces.Add(new SectionPlanarFaceInfo { RefIndex = fi++, IsAxisV = false, NormalSign = 1, PosMm = tr.MinUMm + s * 260, MinOrthMm = tr.BaseVMm + (s - 1) * 156.4, MaxOrthMm = tr.BaseVMm + s * 156.4 });
+                }
+            }
+            // Landing tops and soffits (Left & Right)
+            testFaces.Add(new SectionPlanarFaceInfo { RefIndex = fi++, IsAxisV = true, NormalSign = 1, PosMm = 32400, MinOrthMm = -87755, MaxOrthMm = -85745 });
+            testFaces.Add(new SectionPlanarFaceInfo { RefIndex = fi++, IsAxisV = true, NormalSign = 1, PosMm = 33807.5, MinOrthMm = -83665, MaxOrthMm = -81095 });
+            testFaces.Add(new SectionPlanarFaceInfo { RefIndex = fi++, IsAxisV = true, NormalSign = -1, PosMm = 35065, MinOrthMm = -87755, MaxOrthMm = -85745 });
+            testFaces.Add(new SectionPlanarFaceInfo { RefIndex = fi++, IsAxisV = true, NormalSign = 1, PosMm = 35215, MinOrthMm = -87755, MaxOrthMm = -85485 });
+            testFaces.Add(new SectionPlanarFaceInfo { RefIndex = fi++, IsAxisV = true, NormalSign = -1, PosMm = 36472.5, MinOrthMm = -83405, MaxOrthMm = -81095 });
+            testFaces.Add(new SectionPlanarFaceInfo { RefIndex = fi++, IsAxisV = true, NormalSign = 1, PosMm = 36622.5, MinOrthMm = -83665, MaxOrthMm = -81095 });
+            testFaces.Add(new SectionPlanarFaceInfo { RefIndex = fi++, IsAxisV = true, NormalSign = -1, PosMm = 37880, MinOrthMm = -87755, MaxOrthMm = -81095 });
+            testFaces.Add(new SectionPlanarFaceInfo { RefIndex = fi++, IsAxisV = true, NormalSign = 1, PosMm = 38030, MinOrthMm = -87755, MaxOrthMm = -81095 });
+
+            // Plan R/T for 4 runs
+            List<PlannedPairDim> rtPlan = StairSectionAnnotationPlanner.PlanRunRiserAndTreadDims(testRuns, testFaces, new List<ExistingSectionDimInfo>());
+            AssertTrue(rtPlan.Count == 8, "4-run stair plans 8 riser+tread dims");
+            AssertTrue(rtPlan.Count(p => p.IsAlongV && Math.Abs(p.ExpectedMm - 156.4) < 0.2) == 4, "4 riser dims == 156.4mm");
+            AssertTrue(rtPlan.Count(p => !p.IsAlongV && Math.Abs(p.ExpectedMm - 260.0) < 0.2) == 4, "4 tread dims == 260mm");
+
+            // Dedup when Run 1 already annotated
+            var existingRun1 = new List<ExistingSectionDimInfo>
+            {
+                new ExistingSectionDimInfo { IsAlongV = true, PosMm = -85050, SpanMinMm = 32700, SpanMaxMm = 32856.4, ValueMm = 156.4 },
+                new ExistingSectionDimInfo { IsAlongV = false, PosMm = 33520, SpanMinMm = -85225, SpanMaxMm = -84965, ValueMm = 260.0 }
+            };
+            List<PlannedPairDim> rtDedup = StairSectionAnnotationPlanner.PlanRunRiserAndTreadDims(testRuns, testFaces, existingRun1);
+            AssertTrue(rtDedup.Count == 6, "Idempotent dedup skips already-annotated Run 1 (6 remaining)");
+
+            // Headroom pairing (3 landing-to-soffit pairs == 2665mm) + dedup
+            List<PlannedPairDim> hrPlan = StairSectionAnnotationPlanner.PlanLandingHeadroomDims(testFaces, new List<ExistingSectionDimInfo>(), -84425);
+            AssertTrue(hrPlan.Count == 3, "4-run stair plans 3 landing headroom dims");
+            AssertTrue(hrPlan.All(p => Math.Abs(p.ExpectedMm - 2665.0) < 1.0), "All planned headroom dims == 2665mm");
+
+            var existingHr = new List<ExistingSectionDimInfo>
+            {
+                new ExistingSectionDimInfo { IsAlongV = true, PosMm = -85745, SpanMinMm = 32400, SpanMaxMm = 35065, ValueMm = 2665.0 }
+            };
+            List<PlannedPairDim> hrDedup = StairSectionAnnotationPlanner.PlanLandingHeadroomDims(testFaces, existingHr, -84425);
+            AssertTrue(hrDedup.Count == 2, "Headroom dedup skips covered Run 1 (2 remaining)");
+
+            // Floor-height chain detection (B1..H-4FL uncovered, B2..B1 & H-4FL..H-5FL covered)
+            var floorFaces = new List<SectionPlanarFaceInfo>
+            {
+                new SectionPlanarFaceInfo { RefIndex = 0, IsAxisV = true, NormalSign = 1, PosMm = -8600, MinOrthMm = -86000, MaxOrthMm = -81095 },
+                new SectionPlanarFaceInfo { RefIndex = 1, IsAxisV = true, NormalSign = 1, PosMm = -5400, MinOrthMm = -86000, MaxOrthMm = -81095 },
+                new SectionPlanarFaceInfo { RefIndex = 2, IsAxisV = true, NormalSign = 1, PosMm = 350, MinOrthMm = -83405, MaxOrthMm = -81095 },
+                new SectionPlanarFaceInfo { RefIndex = 3, IsAxisV = true, NormalSign = 1, PosMm = 5600, MinOrthMm = -88645, MaxOrthMm = -86005 },
+                new SectionPlanarFaceInfo { RefIndex = 4, IsAxisV = true, NormalSign = 1, PosMm = 10850, MinOrthMm = -88880, MaxOrthMm = -86005 },
+                new SectionPlanarFaceInfo { RefIndex = 5, IsAxisV = true, NormalSign = 1, PosMm = 14350, MinOrthMm = -88730, MaxOrthMm = -85745 },
+                new SectionPlanarFaceInfo { RefIndex = 6, IsAxisV = true, NormalSign = 1, PosMm = 17850, MinOrthMm = -88730, MaxOrthMm = -85745 }
+            };
+            var existingFloorDims = new List<ExistingSectionDimInfo>
+            {
+                new ExistingSectionDimInfo { IsAlongV = true, PosMm = -78111.4, SpanMinMm = -8600, SpanMaxMm = -5400, ValueMm = 3200, SegmentCount = 11 },
+                new ExistingSectionDimInfo { IsAlongV = true, PosMm = -78111.4, SpanMinMm = 14350, SpanMaxMm = 17850, ValueMm = 3500, SegmentCount = 11 }
+            };
+            List<PlannedChainDim> chains = StairSectionAnnotationPlanner.PlanFloorHeightChains(
+                new[] { -8600.0, -5400.0, 350.0, 5600.0, 10850.0, 14350.0, 17850.0 },
+                floorFaces,
+                existingFloorDims,
+                -81095.0);
+            AssertTrue(chains.Count == 1, "Contiguous uncovered floor intervals grouped into 1 chain");
+            AssertTrue(Math.Abs(chains[0].LinePosMm - (-78111.4)) < 0.1, "Floor chain aligns to existing column -78111.4");
+            AssertTrue(chains[0].ExpectedSegmentsMm.SequenceEqual(new[] { 5750.0, 5250.0, 5250.0, 3500.0 }), "Floor chain segments == 5750/5250/5250/3500");
+
+            // Tread number side selection
+            AssertTrue(StairSectionAnnotationPlanner.ResolveRunNumberSideIsRight(true) == true, "Right-ascending run uses Right numbering");
+            AssertTrue(StairSectionAnnotationPlanner.ResolveRunNumberSideIsRight(false) == false, "Left-ascending run uses Left numbering");
+
             Console.WriteLine($"ALL {_assertions} STAIR DOTNET ASSERTIONS PASSED.");
             return 0;
         }

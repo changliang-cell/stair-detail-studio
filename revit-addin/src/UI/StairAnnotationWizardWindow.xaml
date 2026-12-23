@@ -2,8 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="樓梯標準標註與符號輔助生成精靈 (AR5 / A5)"
-        Width="780" Height="640"
-        MinWidth="680" MinHeight="560"
+        Width="780" Height="680"
+        MinWidth="680" MinHeight="600"
         WindowStartupLocation="CenterOwner"
         Background="#F8FAFC">
     <Grid Margin="14">
@@ -73,9 +73,12 @@
 
                 <GroupBox Grid.Row="1" Header="3. 剖面圖標註項目 (Section)" Padding="8" Margin="0,0,0,8" Background="White">
                     <StackPanel>
-                        <CheckBox x:Name="StepNumRTCheck" IsChecked="True" Content="階數 / RxT 與扶手標準高度 H=85cm 標註" Margin="0,2" />
-                        <CheckBox x:Name="HeadroomLineCheck" IsChecked="True" Content="3D 淨高基準檢核線與文字 (H &gt;= 190cm)" Margin="0,2" />
-                        <CheckBox x:Name="DashedTreadCheck" IsChecked="True" Content="補繪被遮擋級高／級深虛線 (視圖平面投影)" Margin="0,2" />
+                        <CheckBox x:Name="SectionStepRTCheck" IsChecked="True" Content="單階級高 R / 級深 T 實測線性尺寸標註（各梯跑自動去重）" Margin="0,2" />
+                        <CheckBox x:Name="SectionTreadNumCheck" IsChecked="True" Content="原生踏板編號 NumberSystem（依梯跑方向自動補齊）" Margin="0,2" />
+                        <CheckBox x:Name="SectionHeadroomDimCheck" IsChecked="True" Content="平台對上層平台底 淨高實測線性尺寸標註" Margin="0,2" />
+                        <CheckBox x:Name="SectionHandrailDimCheck" IsChecked="True" Content="平台扶手高度 實測線性尺寸標註（85cm）" Margin="0,2" />
+                        <CheckBox x:Name="SectionFloorChainCheck" IsChecked="True" Content="右側樓層高連續尺寸鏈（以平台實體面補齊隱藏樓層）" Margin="0,2" />
+                        <CheckBox x:Name="DashedTreadCheck" IsChecked="False" Content="補繪被遮擋級高／級深虛線（視圖平面投影）" Margin="0,2" />
                     </StackPanel>
                 </GroupBox>
 

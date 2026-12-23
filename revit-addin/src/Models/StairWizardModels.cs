@@ -76,7 +76,12 @@ namespace StairDetailStudio.Models
         public bool AddAccessible30CmExtension { get; set; } = false;
         public bool AddSectionStepNumbersAndRT { get; set; } = true;
         public bool AddSectionHeadroomRayLines { get; set; } = true;
-        public bool AddSectionOccludedTreadDashedLines { get; set; } = true;
+        public bool AddSectionStepRTLinearDims { get; set; } = true;
+        public bool AddSectionNativeTreadNumbers { get; set; } = true;
+        public bool AddSectionHeadroomLinearDims { get; set; } = true;
+        public bool AddSectionHandrailLinearDims { get; set; } = true;
+        public bool AddSectionFloorHeightChain { get; set; } = true;
+        public bool AddSectionOccludedTreadDashedLines { get; set; } = false;
     }
 
     public class StairExecutionResult

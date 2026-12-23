@@ -1,5 +1,5 @@
 {
   "name": "stair-detail-studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "跨電腦可移植台灣建築樓梯平面與剖面詳圖建置、標準標註輔助及法規圖面 QA 套件（Revit 2024-2027 獨立視覺化按鈕外掛 ＋ 跨平台 AI Skill，依據建技規 §33-§36 及 AR5/A5 1:50 製圖標準）"
 }

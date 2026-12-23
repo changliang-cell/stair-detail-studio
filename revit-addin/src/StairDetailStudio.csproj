@@ -10,7 +10,7 @@
     <ImplicitUsings>false</ImplicitUsings>
     <Nullable>disable</Nullable>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>Antigravity Architecture Studio</Authors>
     <Description>Taiwan Building Code Stair Plan &amp; Section Detail Studio + Headroom/Article 33-36 QA (Revit 2024-2027)</Description>
   </PropertyGroup>

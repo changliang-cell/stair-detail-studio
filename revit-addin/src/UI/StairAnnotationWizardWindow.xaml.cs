@@ -90,8 +90,13 @@ namespace StairDetailStudio.UI
                 TurningRadiusCm = radiusCm,
                 AddLandingSpotElevations = SpotElevCheck.IsChecked == true,
                 AddAccessible30CmExtension = Accessible30Check.IsChecked == true,
-                AddSectionStepNumbersAndRT = StepNumRTCheck.IsChecked == true,
-                AddSectionHeadroomRayLines = HeadroomLineCheck.IsChecked == true,
+                AddSectionStepNumbersAndRT = SectionStepRTCheck.IsChecked == true,
+                AddSectionHeadroomRayLines = SectionHeadroomDimCheck.IsChecked == true,
+                AddSectionStepRTLinearDims = SectionStepRTCheck.IsChecked == true,
+                AddSectionNativeTreadNumbers = SectionTreadNumCheck.IsChecked == true,
+                AddSectionHeadroomLinearDims = SectionHeadroomDimCheck.IsChecked == true,
+                AddSectionHandrailLinearDims = SectionHandrailDimCheck.IsChecked == true,
+                AddSectionFloorHeightChain = SectionFloorChainCheck.IsChecked == true,
                 AddSectionOccludedTreadDashedLines = DashedTreadCheck.IsChecked == true
             };
 

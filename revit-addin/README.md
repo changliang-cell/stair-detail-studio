@@ -9,7 +9,7 @@
    - `開啟上次 HTML 報告`：開啟最後一次匯出之離線 HTML 儀表板。
 2. **詳圖建置與標註**
    - `一鍵建圖與A1排版` (`StairViewBuilderWindow`)：產生 `1:50` 樓梯平面/剖面詳圖、套用樣板、超高拆分從屬視圖並依 ①左下 → ②左上 → ③右下 → ④右上排版至 A1 圖紙。
-   - `標準標註輔助生成` (`StairAnnotationWizardWindow`)：補齊 `StairsPath`、踏數算式、迴轉半徑 `R=`、定點高程 FL、無障礙 30cm 延伸與剖面被遮擋踏階虛線。
+   - `標準標註輔助生成` (`StairAnnotationWizardWindow`)：補齊平面 `StairsPath`、踏數算式、迴轉半徑 `R=`、定點高程 FL、無障礙 30cm 延伸；剖面自動建立原生線性尺寸（單階級高/級深自動去重、平台淨高、平台扶手高 85cm、右側樓層高連續尺寸鏈）與原生踏板編號 `NumberSystem`。
 
 ## 多版本編譯設定
 - `Release.R24` (`net48`) -> `dist/2024/`
