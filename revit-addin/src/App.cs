@@ -10,7 +10,7 @@ namespace StairDetailStudio
 {
     public class App : IExternalApplication
     {
-        public const string TabName = "樓梯詳圖 QA";
+        public const string TabName = "建築 QA 套件";
 
         public static StairExternalEventHandler SharedHandler { get; private set; }
         public static ExternalEvent SharedEvent { get; private set; }
@@ -34,8 +34,7 @@ namespace StairDetailStudio
                 // Tab may already exist
             }
 
-            RibbonPanel qaPanel = application.CreateRibbonPanel(TabName, "法規與圖面 QA");
-            RibbonPanel buildPanel = application.CreateRibbonPanel(TabName, "詳圖建置與標註");
+            RibbonPanel qaPanel = application.CreateRibbonPanel(TabName, "樓梯詳圖");
             string asmPath = Assembly.GetExecutingAssembly().Location;
 
             var btnAudit = new PushButtonData(
@@ -50,33 +49,9 @@ namespace StairDetailStudio
             };
             qaPanel.AddItem(btnAudit);
 
-            var btnRules = new PushButtonData(
-                "StairRulesBtn",
-                "規則檔\n資料夾",
-                asmPath,
-                "StairDetailStudio.Commands.OpenRulesFolderCommand")
-            {
-                ToolTip = "開啟專案規則 preset JSON 資料夾（AR5 細設樓梯 / A5 執照樓梯 / 專案覆寫模板）。",
-                Image = IconFactory.CreateFolderIcon(16),
-                LargeImage = IconFactory.CreateFolderIcon(32)
-            };
-            qaPanel.AddItem(btnRules);
-
-            var btnReport = new PushButtonData(
-                "StairLastReportBtn",
-                "開啟上次\nHTML報告",
-                asmPath,
-                "StairDetailStudio.Commands.OpenLastReportCommand")
-            {
-                ToolTip = "於瀏覽器開啟最近一次匯出的離線樓梯檢核 HTML 儀表板。",
-                Image = IconFactory.CreateReportIcon(16),
-                LargeImage = IconFactory.CreateReportIcon(32)
-            };
-            qaPanel.AddItem(btnReport);
-
             var btnViewBuilder = new PushButtonData(
                 "StairViewBuilderBtn",
-                "一鍵建圖\n與A1排版",
+                "建圖與 A1 排版",
                 asmPath,
                 "StairDetailStudio.Commands.OpenViewBuilderCommand")
             {
@@ -84,11 +59,10 @@ namespace StairDetailStudio
                 Image = IconFactory.CreateViewBuilderIcon(16),
                 LargeImage = IconFactory.CreateViewBuilderIcon(32)
             };
-            buildPanel.AddItem(btnViewBuilder);
 
             var btnAnno = new PushButtonData(
                 "StairAnnoWizardBtn",
-                "標準標註\n輔助生成",
+                "標準標註生成",
                 asmPath,
                 "StairDetailStudio.Commands.OpenAnnotationWizardCommand")
             {
@@ -96,7 +70,30 @@ namespace StairDetailStudio
                 Image = IconFactory.CreateAnnotationIcon(16),
                 LargeImage = IconFactory.CreateAnnotationIcon(32)
             };
-            buildPanel.AddItem(btnAnno);
+            qaPanel.AddStackedItems(btnViewBuilder, btnAnno);
+
+            var btnRules = new PushButtonData(
+                "StairRulesBtn",
+                "規則檔資料夾",
+                asmPath,
+                "StairDetailStudio.Commands.OpenRulesFolderCommand")
+            {
+                ToolTip = "開啟專案規則 preset JSON 資料夾（AR5 細設樓梯 / A5 執照樓梯 / 專案覆寫模板）。",
+                Image = IconFactory.CreateFolderIcon(16),
+                LargeImage = IconFactory.CreateFolderIcon(32)
+            };
+
+            var btnReport = new PushButtonData(
+                "StairLastReportBtn",
+                "上次 HTML 報告",
+                asmPath,
+                "StairDetailStudio.Commands.OpenLastReportCommand")
+            {
+                ToolTip = "於瀏覽器開啟最近一次匯出的離線樓梯檢核 HTML 儀表板。",
+                Image = IconFactory.CreateReportIcon(16),
+                LargeImage = IconFactory.CreateReportIcon(32)
+            };
+            qaPanel.AddStackedItems(btnRules, btnReport);
 
             application.ControlledApplication.DocumentClosing += OnDocumentClosing;
             return Result.Succeeded;

@@ -129,8 +129,48 @@ namespace StairDetailStudio.UI
             ExportHtmlBtn.IsEnabled = hasData;
             ExportXlsxBtn.IsEnabled = hasData;
             ZoomBtn.IsEnabled = res.Issues.Count > 0;
+            PublishToSuiteBus(res);
 
             StatusText.Text = $"完成檢核：共 {res.Summary.StairCount} 座樓梯、{res.Summary.RunCount} 梯段、{res.Summary.StairViewCount} 張詳圖；BLOCKER {res.Summary.BlockerCount} / WARNING {res.Summary.WarningCount}。";
+        }
+
+        private static void PublishToSuiteBus(StairAuditResult res)
+        {
+            if (res == null) return;
+            try
+            {
+                string proj = res.Meta?.DocumentTitle ?? "Untitled";
+                string safe = System.Text.RegularExpressions.Regex.Replace(proj, @"[\\/:*?""<>|]+", "_");
+                if (safe.Length > 60) safe = safe.Substring(0, 60);
+                string dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ArchQASuite", "runs", safe);
+                System.IO.Directory.CreateDirectory(dir);
+                var payload = new
+                {
+                    moduleId = "stair-detail",
+                    moduleTitle = "樓梯法規與淨高 QA",
+                    projectName = proj,
+                    generatedAt = res.Meta?.GeneratedAt ?? DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                    blockerCount = res.Summary?.BlockerCount ?? 0,
+                    warningCount = res.Summary?.WarningCount ?? 0,
+                    passSummary = string.Format("{0} 座梯／{1} 梯段｜最小淨高 {2:F1} cm｜詳圖 {3} 張",
+                        res.Summary?.StairCount ?? 0,
+                        res.Summary?.RunCount ?? 0,
+                        res.Summary?.MinHeadroomCm ?? 0,
+                        res.Summary?.StairViewCount ?? 0),
+                    issues = (res.Issues ?? new System.Collections.Generic.List<StairIssueItem>())
+                        .Where(i => string.Equals(i.Severity, "BLOCKER", StringComparison.OrdinalIgnoreCase) || string.Equals(i.Severity, "WARNING", StringComparison.OrdinalIgnoreCase))
+                        .Select(i => new
+                        {
+                            severity = (i.Severity ?? "WARNING").ToUpperInvariant(),
+                            location = string.IsNullOrWhiteSpace(i.SpaceLocation) ? (i.TargetName ?? "") : i.SpaceLocation,
+                            target = i.ElementName ?? i.TargetName ?? "",
+                            summary = i.Message ?? "",
+                            action = i.Suggestion ?? ""
+                        }).ToList()
+                };
+                System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "stair-detail.summary.json"), Newtonsoft.Json.JsonConvert.SerializeObject(payload, Newtonsoft.Json.Formatting.Indented), System.Text.Encoding.UTF8);
+            }
+            catch { }
         }
 
         private void ZoomBtn_Click(object sender, RoutedEventArgs e) => ZoomSelected();
