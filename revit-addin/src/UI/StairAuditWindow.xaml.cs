@@ -40,17 +40,33 @@ namespace StairDetailStudio.UI
             var items = new List<RulePresetChoice>();
             if (Directory.Exists(dir))
             {
-                foreach (string file in Directory.GetFiles(dir, "*.json").OrderBy(f => f))
+                foreach (string file in Directory.GetFiles(dir, "*.json")
+                    .OrderBy(f => f.EndsWith(".template.json", StringComparison.OrdinalIgnoreCase) ? 1 : 0)
+                    .ThenBy(f => f))
                 {
+                    string display = Path.GetFileName(file);
+                    try
+                    {
+                        StairRules parsed = StairRules.LoadFromFile(file);
+                        if (!string.IsNullOrWhiteSpace(parsed.ProfileName))
+                            display = $"{parsed.ProfileName} ({Path.GetFileName(file)})";
+                    }
+                    catch { }
                     items.Add(new RulePresetChoice
                     {
-                        DisplayName = Path.GetFileName(file),
+                        DisplayName = display,
                         FullPath = file
                     });
                 }
             }
             RulesCombo.ItemsSource = items;
-            if (items.Count > 0) RulesCombo.SelectedIndex = 0;
+            if (items.Count > 0)
+            {
+                RulePresetChoice preferred = items.FirstOrDefault(x => x.FullPath.IndexOf("tw-stair-dd-ar5", StringComparison.OrdinalIgnoreCase) >= 0)
+                    ?? items.FirstOrDefault(x => !x.FullPath.EndsWith(".template.json", StringComparison.OrdinalIgnoreCase))
+                    ?? items[0];
+                RulesCombo.SelectedItem = preferred;
+            }
         }
 
         private void BrowseRulesBtn_Click(object sender, RoutedEventArgs e)

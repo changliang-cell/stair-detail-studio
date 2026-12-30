@@ -66,8 +66,16 @@ namespace StairDetailStudio.Engine
                 .OfType<Stairs>()
                 .ToList();
 
+            List<Room> roomsForSeatingCheck = new FilteredElementCollector(doc)
+                .OfCategory(BuiltInCategory.OST_Rooms)
+                .WhereElementIsNotElementType()
+                .OfType<Room>()
+                .Where(r => r != null && r.Location != null && r.Area > 1e-4 && IsSeatingOrBleacherText(r.get_Parameter(BuiltInParameter.ROOM_NAME)?.AsString() ?? r.Name))
+                .ToList();
+
             foreach (Stairs stair in stairs)
             {
+                if (IsMinorOrSeatingStep(doc, stair, roomsForSeatingCheck)) continue;
                 var sSnap = BuildStairSnapshot(doc, stair, rules, allRailings, intersector);
                 snap.Stairs.Add(sSnap);
             }
@@ -99,6 +107,39 @@ namespace StairDetailStudio.Engine
             };
 
             ICollection<ElementId> runIds = stair.GetStairsRuns();
+            ICollection<ElementId> landingIds = stair.GetStairsLandings();
+            ICollection<ElementId> supportIds = stair.GetStairsSupports();
+            var selfComponentIds = new HashSet<long> { sSnap.StairId };
+            if (runIds != null) foreach (ElementId rid in runIds) selfComponentIds.Add(RevitCompat.GetIdVal(rid));
+            if (landingIds != null) foreach (ElementId lid in landingIds) selfComponentIds.Add(RevitCompat.GetIdVal(lid));
+            if (supportIds != null) foreach (ElementId sid in supportIds) selfComponentIds.Add(RevitCompat.GetIdVal(sid));
+
+            BoundingBoxXYZ stairBbox = stair.get_BoundingBox(null);
+            foreach (Railing rail in allRailings)
+            {
+                bool hosted = rail.HostId == stair.Id
+                    || (runIds != null && runIds.Contains(rail.HostId))
+                    || (landingIds != null && landingIds.Contains(rail.HostId));
+                if (!hosted && stairBbox != null)
+                {
+                    BoundingBoxXYZ rBox = rail.get_BoundingBox(null);
+                    hosted = BoxesOverlap(stairBbox, rBox);
+                }
+                if (!hosted) continue;
+                selfComponentIds.Add(RevitCompat.GetIdVal(rail.Id));
+
+                double topCm = ResolveRailingHeightCm(doc, rail);
+                if (topCm > 0.1)
+                {
+                    sSnap.Railings.Add(new StairRailingSnapshot
+                    {
+                        RailingId = RevitCompat.GetIdVal(rail.Id),
+                        Name = string.IsNullOrWhiteSpace(rail.Name) ? "扶手" : rail.Name,
+                        TopRailHeightCm = Math.Round(topCm, 1)
+                    });
+                }
+            }
+
             if (runIds != null)
             {
                 foreach (ElementId rid in runIds)
@@ -127,31 +168,8 @@ namespace StairDetailStudio.Engine
 
                     if (intersector != null)
                     {
-                        SampleRunHeadroom(doc, stair, sSnap.Label, run, intersector, sSnap.HeadroomSamples);
+                        SampleRunHeadroom(doc, stair, sSnap.Label, run, selfComponentIds, intersector, sSnap.HeadroomSamples);
                     }
-                }
-            }
-
-            BoundingBoxXYZ stairBbox = stair.get_BoundingBox(null);
-            foreach (Railing rail in allRailings)
-            {
-                bool hosted = rail.HostId == stair.Id || (runIds != null && runIds.Contains(rail.HostId));
-                if (!hosted && stairBbox != null)
-                {
-                    BoundingBoxXYZ rBox = rail.get_BoundingBox(null);
-                    hosted = BoxesOverlap(stairBbox, rBox);
-                }
-                if (!hosted) continue;
-
-                double topCm = ResolveRailingHeightCm(doc, rail);
-                if (topCm > 0.1)
-                {
-                    sSnap.Railings.Add(new StairRailingSnapshot
-                    {
-                        RailingId = RevitCompat.GetIdVal(rail.Id),
-                        Name = string.IsNullOrWhiteSpace(rail.Name) ? "扶手" : rail.Name,
-                        TopRailHeightCm = Math.Round(topCm, 1)
-                    });
                 }
             }
 
@@ -209,6 +227,7 @@ namespace StairDetailStudio.Engine
             Stairs stair,
             string stairLabel,
             StairsRun run,
+            HashSet<long> selfComponentIds,
             ReferenceIntersector intersector,
             List<StairHeadroomSample> output)
         {
@@ -228,7 +247,7 @@ namespace StairDetailStudio.Engine
                 (Label: "末段", Ratio: 0.85)
             };
 
-            double minIgnoreSelfFt = RevitCompat.CmToFeet(35.0);
+            double minIgnoreSelfFt = RevitCompat.CmToFeet(120.0);
             double maxUsefulRayFt = RevitCompat.CmToFeet(1200.0);
 
             foreach (var st in stations)
@@ -250,8 +269,24 @@ namespace StairDetailStudio.Engine
                     if (rf == null) continue;
 
                     ElementId hitId = rf.ElementId;
-                    bool isSelfNoise = (hitId == run.Id || hitId == stair.Id) && h.Proximity < minIgnoreSelfFt;
+                    long hitIdVal = RevitCompat.GetIdVal(hitId);
+                    bool isSelfNoise = selfComponentIds != null && selfComponentIds.Contains(hitIdVal) && h.Proximity < minIgnoreSelfFt;
                     if (isSelfNoise) continue;
+
+                    Element rawHost = doc.GetElement(hitId);
+                    if (rawHost is RevitLinkInstance)
+                    {
+                        Element linkedHit = ResolveHitElement(doc, rf);
+                        long linkedCatVal = linkedHit?.Category?.Id != null ? RevitCompat.GetIdVal(linkedHit.Category.Id) : 0;
+                        if (linkedCatVal == (long)BuiltInCategory.OST_Stairs
+                            || linkedCatVal == (long)BuiltInCategory.OST_StairsRuns
+                            || linkedCatVal == (long)BuiltInCategory.OST_StairsLandings
+                            || linkedCatVal == (long)BuiltInCategory.OST_StairsRailing)
+                        {
+                            // Skip coarse linked structural stair duplicates; keep linked beams & floors
+                            continue;
+                        }
+                    }
 
                     chosen = h;
                     break;
@@ -347,6 +382,8 @@ namespace StairDetailStudio.Engine
 
                 long vid = RevitCompat.GetIdVal(v.Id);
                 string sheetNo = viewToSheet.TryGetValue(vid, out string sn) ? sn : "";
+                // Comply with AGENTS.md rule #2: only audit views placed on issued sheets once sheets exist
+                if (viewToSheet.Count > 0 && string.IsNullOrWhiteSpace(sheetNo)) continue;
                 bool isDependent = v.GetPrimaryViewId() != ElementId.InvalidElementId;
 
                 var snap = new StairViewAuditSnapshot
@@ -443,6 +480,60 @@ namespace StairDetailStudio.Engine
             return views.FirstOrDefault(v => !v.IsPerspective && RevitCompat.ContainsIgnoreCase(v.Name, "{3D}"))
                 ?? views.FirstOrDefault(v => !v.IsPerspective)
                 ?? views.FirstOrDefault();
+        }
+
+        private static bool IsSeatingOrBleacherText(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return false;
+            return text.IndexOf("座席", StringComparison.OrdinalIgnoreCase) >= 0
+                || text.IndexOf("看台", StringComparison.OrdinalIgnoreCase) >= 0
+                || text.IndexOf("觀眾席", StringComparison.OrdinalIgnoreCase) >= 0
+                || text.IndexOf("舞台階梯", StringComparison.OrdinalIgnoreCase) >= 0
+                || text.IndexOf("景觀階梯", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static bool IsMinorOrSeatingStep(Document doc, Stairs stair, List<Room> seatingRooms)
+        {
+            if (stair == null) return false;
+            string typeName = doc.GetElement(stair.GetTypeId())?.Name ?? "";
+            string mark = stair.get_Parameter(BuiltInParameter.ALL_MODEL_MARK)?.AsString() ?? "";
+            string comments = stair.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.AsString() ?? "";
+            if (IsSeatingOrBleacherText($"{typeName} {mark} {comments}")) return true;
+
+            if (seatingRooms != null && seatingRooms.Count > 0)
+            {
+                BoundingBoxXYZ bb = stair.get_BoundingBox(null);
+                if (bb != null)
+                {
+                    XYZ center = (bb.Min + bb.Max) * 0.5;
+                    foreach (Room rm in seatingRooms)
+                    {
+                        try
+                        {
+                            if (rm.IsPointInRoom(center) || rm.IsPointInRoom(new XYZ(center.X, center.Y, bb.Min.Z + 1.0)))
+                                return true;
+                        }
+                        catch { }
+                    }
+                }
+            }
+
+            if (stair.ActualRisersNumber <= 6 && RevitCompat.ContainsIgnoreCase(typeName, "小樓梯"))
+            {
+                try
+                {
+                    WorksetTable wt = doc.IsWorkshared ? doc.GetWorksetTable() : null;
+                    if (wt != null && stair.WorksetId != null)
+                    {
+                        Workset ws = wt.GetWorkset(stair.WorksetId);
+                        if (ws != null && RevitCompat.ContainsIgnoreCase(ws.Name, "exterior"))
+                            return true;
+                    }
+                }
+                catch { }
+            }
+
+            return false;
         }
 
         private static bool DetectAccessible(Document doc, Stairs stair, StairRules rules, string label)
