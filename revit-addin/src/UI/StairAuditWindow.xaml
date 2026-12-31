@@ -9,6 +9,22 @@
         Background="#FFFFFF"
         FontFamily="Helvetica Neue, Segoe UI, Microsoft JhengHei">
     <Window.Resources>
+        <Style x:Key="SeverityBadgeStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="0"/><Setter Property="Padding" Value="7,2"/><Setter Property="BorderThickness" Value="1"/><Setter Property="HorizontalAlignment" Value="Center"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Severity}" Value="BLOCKER"><Setter Property="Background" Value="#FEF2F2"/><Setter Property="BorderBrush" Value="#D92D20"/></DataTrigger>
+                <DataTrigger Binding="{Binding Severity}" Value="WARNING"><Setter Property="Background" Value="#FFFBEB"/><Setter Property="BorderBrush" Value="#B54708"/></DataTrigger>
+                <DataTrigger Binding="{Binding Severity}" Value="INFO"><Setter Property="Background" Value="#F5F5F5"/><Setter Property="BorderBrush" Value="#525252"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="SeverityTextStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="10"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Severity}" Value="BLOCKER"><Setter Property="Foreground" Value="#D92D20"/></DataTrigger>
+                <DataTrigger Binding="{Binding Severity}" Value="WARNING"><Setter Property="Foreground" Value="#B54708"/></DataTrigger>
+                <DataTrigger Binding="{Binding Severity}" Value="INFO"><Setter Property="Foreground" Value="#262626"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="PrimaryBtn" TargetType="Button">
             <Setter Property="Background" Value="#111111"/><Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="18,9"/>
@@ -169,7 +185,16 @@
             <TabItem Header="待修正問題清單 (ST-01~ST-06)">
                 <DataGrid x:Name="IssuesGrid" Margin="12" RowHeight="28" MouseDoubleClick="IssuesGrid_MouseDoubleClick">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="嚴重度" Binding="{Binding Severity}" Width="82" />
+                        <DataGridTemplateColumn Header="等級" Width="86">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource SeverityBadgeStyle}">
+                                        <TextBlock Style="{StaticResource SeverityTextStyle}" Text="{Binding Severity}"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="分類" Binding="{Binding Track}" Width="86" />
                         <DataGridTextColumn Header="群組" Binding="{Binding Group}" Width="66" />
                         <DataGridTextColumn Header="依據法規" Binding="{Binding CodeArticle}" Width="125" />
                         <DataGridTextColumn Header="所在空間" Binding="{Binding SpaceLocation}" Width="180" />

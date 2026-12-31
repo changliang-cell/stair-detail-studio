@@ -37,9 +37,11 @@ namespace StairDetailStudio.Engine
             void AddIssue(string code, string grp, string sev, string art, string target, string measured, string limit, string msg, string sug, long vid = -1, IEnumerable<long> ids = null, string spaceLocation = "", string elementName = "")
             {
                 List<long> idList = ids != null ? ids.Where(x => x > 0).Distinct().ToList() : new List<long>();
+                string track = code == "ST-03-NO-3D-VIEW" ? "模型整潔"
+                    : (grp == "ST-05" || grp == "ST-06" ? "製圖標註" : "法規檢討");
                 res.Issues.Add(new StairIssueItem
                 {
-                    Code = code, Group = grp, Severity = sev, CodeArticle = art,
+                    Code = code, Group = grp, Severity = sev, Track = track, CodeArticle = art,
                     TargetName = target ?? "",
                     SpaceLocation = !string.IsNullOrWhiteSpace(spaceLocation) ? spaceLocation : "全棟 / 專案模型",
                     ElementName = !string.IsNullOrWhiteSpace(elementName) ? elementName : (target ?? ""),
